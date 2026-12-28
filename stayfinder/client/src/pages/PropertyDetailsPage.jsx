@@ -232,89 +232,128 @@ export default function PropertyDetailsPage() {
               <strong>${property.pricePerNight}</strong> <span>night</span>
             </div>
 
-            {bookingError && (
-              <div className="alert alert-error">{bookingError}</div>
-            )}
-
-            {bookingSuccess && (
-              <div className="alert alert-success">
-                {bookingSuccess}{' '}
-                <Link to="/my-bookings" className="inline-link">
-                  View My Bookings
-                </Link>
-              </div>
-            )}
-
-            <form onSubmit={handleBookingSubmit} className="booking-form">
-              <div className="date-inputs">
-                <div className="form-group">
-                  <label htmlFor="checkIn">Check-in</label>
-                  <input
-                    id="checkIn"
-                    type="date"
-                    min={today}
-                    value={checkIn}
-                    onChange={(e) => {
-                      const nextCheckIn = e.target.value;
-                      setCheckIn(nextCheckIn);
-                      if (checkOut && checkOut <= nextCheckIn) {
-                        setCheckOut(getNextDayString(nextCheckIn));
-                      }
-                    }}
-                    disabled={user?.role === 'host'}
-                    required
-                  />
+            {user?.role === 'host' ? (
+              <div className="host-summary-box">
+                <div className="host-summary-row">
+                  <span>Property type</span>
+                  <strong>{property.propertyType}</strong>
                 </div>
-
-                <div className="form-group">
-                  <label htmlFor="checkOut">Check-out</label>
-                  <input
-                    id="checkOut"
-                    type="date"
-                    min={getNextDayString(checkIn || today)}
-                    value={checkOut}
-                    onChange={(e) => setCheckOut(e.target.value)}
-                    disabled={user?.role === 'host'}
-                    required
-                  />
+                <div className="host-summary-row">
+                  <span>Layout</span>
+                  <strong>
+                    {property.bedrooms}{' '}
+                    {property.bedrooms === 1 ? 'bed' : 'beds'} ·{' '}
+                    {property.bathrooms}{' '}
+                    {property.bathrooms === 1 ? 'bath' : 'baths'}
+                  </strong>
                 </div>
-              </div>
-
-              {estimatedNights > 0 && (
-                <div className="price-breakdown">
-                  <div className="price-row">
-                    <span>
-                      ${property.pricePerNight} × {estimatedNights}{' '}
-                      {estimatedNights === 1 ? 'night' : 'nights'}
-                    </span>
-                    <span>${estimatedTotal}</span>
+                <div className="host-summary-row">
+                  <span>Location</span>
+                  <strong>{property.city}</strong>
+                </div>
+                <div className="host-summary-row">
+                  <span>Confirmed stays</span>
+                  <strong>{bookedDates.length}</strong>
+                </div>
+                {property.host && (
+                  <div className="host-summary-row">
+                    <span>Listed by</span>
+                    <strong>
+                      {property.host._id === user.id ? 'You' : property.host.name}
+                    </strong>
                   </div>
-                  <div className="price-row price-total">
-                    <strong>Total</strong>
-                    <strong>${estimatedTotal}</strong>
-                  </div>
-                </div>
-              )}
+                )}
 
-              {!user ? (
-                <Link to="/login" className="btn btn-primary btn-block">
-                  Log in to reserve
-                </Link>
-              ) : user.role === 'host' ? (
-                <div className="alert alert-error" style={{ marginBottom: 0 }}>
-                  Host accounts cannot book stays. Log in with a guest account
-                  to reserve this property.
-                </div>
-              ) : (
-                <button
-                  type="submit"
+                <Link
+                  to="/host"
                   className="btn btn-primary btn-block"
-                  disabled={submitting}
+                  style={{ marginTop: '8px' }}
                 >
-                  {submitting ? 'Confirming...' : 'Reserve'}
-                </button>
-              )}
-            </form>
+                  {property.host?._id === user.id
+                    ? 'Manage in Host Dashboard'
+                    : 'Go to Host Dashboard'}
+                </Link>
+              </div>
+            ) : (
+              <>
+                {bookingError && (
+                  <div className="alert alert-error">{bookingError}</div>
+                )}
+
+                {bookingSuccess && (
+                  <div className="alert alert-success">
+                    {bookingSuccess}{' '}
+                    <Link to="/my-bookings" className="inline-link">
+                      View My Bookings
+                    </Link>
+                  </div>
+                )}
+
+                <form onSubmit={handleBookingSubmit} className="booking-form">
+                  <div className="date-inputs">
+                    <div className="form-group">
+                      <label htmlFor="checkIn">Check-in</label>
+                      <input
+                        id="checkIn"
+                        type="date"
+                        min={today}
+                        value={checkIn}
+                        onChange={(e) => {
+                          const nextCheckIn = e.target.value;
+                          setCheckIn(nextCheckIn);
+                          if (checkOut && checkOut <= nextCheckIn) {
+                            setCheckOut(getNextDayString(nextCheckIn));
+                          }
+                        }}
+                        required
+                      />
+                    </div>
+
+                    <div className="form-group">
+                      <label htmlFor="checkOut">Check-out</label>
+                      <input
+                        id="checkOut"
+                        type="date"
+                        min={getNextDayString(checkIn || today)}
+                        value={checkOut}
+                        onChange={(e) => setCheckOut(e.target.value)}
+                        required
+                      />
+                    </div>
+                  </div>
+
+                  {estimatedNights > 0 && (
+                    <div className="price-breakdown">
+                      <div className="price-row">
+                        <span>
+                          ${property.pricePerNight} × {estimatedNights}{' '}
+                          {estimatedNights === 1 ? 'night' : 'nights'}
+                        </span>
+                        <span>${estimatedTotal}</span>
+                      </div>
+                      <div className="price-row price-total">
+                        <strong>Total</strong>
+                        <strong>${estimatedTotal}</strong>
+                      </div>
+                    </div>
+                  )}
+
+                  {!user ? (
+                    <Link to="/login" className="btn btn-primary btn-block">
+                      Log in to reserve
+                    </Link>
+                  ) : (
+                    <button
+                      type="submit"
+                      className="btn btn-primary btn-block"
+                      disabled={submitting}
+                    >
+                      {submitting ? 'Confirming...' : 'Reserve'}
+                    </button>
+                  )}
+                </form>
+              </>
+            )}
 
             {bookedDates.length > 0 && (
               <div className="unavailable-dates">

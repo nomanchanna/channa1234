@@ -931,3 +931,38 @@ textarea {
     grid-template-columns: 1fr;
   }
 }
+
+/* Host Summary Card & Date Input Overflow Fix */
+.date-inputs > .form-group {
+  min-width: 0;
+}
+
+.date-inputs input[type='date'] {
+  min-width: 0;
+  width: 100%;
+}
+
+.host-summary-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-top: 1px solid var(--border);
+  padding-top: 14px;
+}
+
+.host-summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.94rem;
+}
+
+.host-summary-row span {
+  color: var(--text-muted);
+}
+
+.host-summary-row strong {
+  color: var(--text);
+  text-align: right;
+}

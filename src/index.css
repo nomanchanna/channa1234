@@ -848,3 +848,37 @@ textarea {
     grid-template-columns: 1fr;
   }
 }
+
+.sf-date-grid > .sf-field {
+  min-width: 0;
+}
+
+.sf-date-grid input[type='date'] {
+  min-width: 0;
+  width: 100%;
+}
+
+.sf-host-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-top: 1px solid var(--border);
+  padding-top: 14px;
+}
+
+.sf-host-summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.94rem;
+}
+
+.sf-host-summary-row span {
+  color: var(--text-muted);
+}
+
+.sf-host-summary-row strong {
+  color: var(--text);
+  text-align: right;
+}

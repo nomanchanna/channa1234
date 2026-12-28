@@ -176,92 +176,135 @@ export default function PropertyDetailsPage({
             <strong>${property.pricePerNight}</strong> <span>night</span>
           </div>
 
-          {bookingError && (
-            <div className="sf-alert sf-alert-error">{bookingError}</div>
-          )}
-          {bookingSuccess && (
-            <div className="sf-alert sf-alert-success">
-              {bookingSuccess}{' '}
-              <button
-                type="button"
-                className="sf-link-btn"
-                onClick={() => onNavigate({ page: 'my-bookings' })}
-              >
-                View My Bookings
-              </button>
-            </div>
-          )}
-
-          <form onSubmit={handleReserve} className="sf-form">
-            <div className="sf-date-grid">
-              <div className="sf-field">
-                <label htmlFor="pv-checkin">Check-in</label>
-                <input
-                  id="pv-checkin"
-                  type="date"
-                  min={today}
-                  value={checkIn}
-                  onChange={(e) => {
-                    const nextCheckIn = e.target.value;
-                    setCheckIn(nextCheckIn);
-                    if (checkOut && checkOut <= nextCheckIn) {
-                      setCheckOut(getNextDayString(nextCheckIn));
-                    }
-                  }}
-                  disabled={user?.role === 'host'}
-                  required
-                />
+          {user?.role === 'host' ? (
+            <div className="sf-host-summary">
+              <div className="sf-host-summary-row">
+                <span>Property type</span>
+                <strong>{property.propertyType}</strong>
               </div>
-
-              <div className="sf-field">
-                <label htmlFor="pv-checkout">Check-out</label>
-                <input
-                  id="pv-checkout"
-                  type="date"
-                  min={getNextDayString(checkIn || today)}
-                  value={checkOut}
-                  onChange={(e) => setCheckOut(e.target.value)}
-                  disabled={user?.role === 'host'}
-                  required
-                />
+              <div className="sf-host-summary-row">
+                <span>Layout</span>
+                <strong>
+                  {property.bedrooms}{' '}
+                  {property.bedrooms === 1 ? 'bed' : 'beds'} ·{' '}
+                  {property.bathrooms}{' '}
+                  {property.bathrooms === 1 ? 'bath' : 'baths'}
+                </strong>
               </div>
-            </div>
-
-            {nights > 0 && (
-              <div className="sf-breakdown">
-                <div className="sf-breakdown-row">
-                  <span>
-                    ${property.pricePerNight} × {nights}{' '}
-                    {nights === 1 ? 'night' : 'nights'}
-                  </span>
-                  <span>${total}</span>
+              <div className="sf-host-summary-row">
+                <span>Location</span>
+                <strong>{property.city}</strong>
+              </div>
+              <div className="sf-host-summary-row">
+                <span>Confirmed stays</span>
+                <strong>{bookedDates.length}</strong>
+              </div>
+              {property.host && (
+                <div className="sf-host-summary-row">
+                  <span>Listed by</span>
+                  <strong>
+                    {property.host._id === user._id ? 'You' : property.host.name}
+                  </strong>
                 </div>
-                <div className="sf-breakdown-row sf-breakdown-total">
-                  <strong>Total</strong>
-                  <strong>${total}</strong>
-                </div>
-              </div>
-            )}
+              )}
 
-            {!user ? (
               <button
                 type="button"
                 className="sf-btn sf-btn-primary sf-btn-block"
-                onClick={() => onNavigate({ page: 'login' })}
+                style={{ marginTop: '8px' }}
+                onClick={() => onNavigate({ page: 'host' })}
               >
-                Log in to reserve
+                {property.host?._id === user._id
+                  ? 'Manage in Host Dashboard'
+                  : 'Go to Host Dashboard'}
               </button>
-            ) : user.role === 'host' ? (
-              <div className="sf-alert sf-alert-error" style={{ marginBottom: 0 }}>
-                Host accounts cannot book stays. Log in as a guest to reserve
-                this property.
-              </div>
-            ) : (
-              <button type="submit" className="sf-btn sf-btn-primary sf-btn-block">
-                Reserve
-              </button>
-            )}
-          </form>
+            </div>
+          ) : (
+            <>
+              {bookingError && (
+                <div className="sf-alert sf-alert-error">{bookingError}</div>
+              )}
+              {bookingSuccess && (
+                <div className="sf-alert sf-alert-success">
+                  {bookingSuccess}{' '}
+                  <button
+                    type="button"
+                    className="sf-link-btn"
+                    onClick={() => onNavigate({ page: 'my-bookings' })}
+                  >
+                    View My Bookings
+                  </button>
+                </div>
+              )}
+
+              <form onSubmit={handleReserve} className="sf-form">
+                <div className="sf-date-grid">
+                  <div className="sf-field">
+                    <label htmlFor="pv-checkin">Check-in</label>
+                    <input
+                      id="pv-checkin"
+                      type="date"
+                      min={today}
+                      value={checkIn}
+                      onChange={(e) => {
+                        const nextCheckIn = e.target.value;
+                        setCheckIn(nextCheckIn);
+                        if (checkOut && checkOut <= nextCheckIn) {
+                          setCheckOut(getNextDayString(nextCheckIn));
+                        }
+                      }}
+                      required
+                    />
+                  </div>
+
+                  <div className="sf-field">
+                    <label htmlFor="pv-checkout">Check-out</label>
+                    <input
+                      id="pv-checkout"
+                      type="date"
+                      min={getNextDayString(checkIn || today)}
+                      value={checkOut}
+                      onChange={(e) => setCheckOut(e.target.value)}
+                      required
+                    />
+                  </div>
+                </div>
+
+                {nights > 0 && (
+                  <div className="sf-breakdown">
+                    <div className="sf-breakdown-row">
+                      <span>
+                        ${property.pricePerNight} × {nights}{' '}
+                        {nights === 1 ? 'night' : 'nights'}
+                      </span>
+                      <span>${total}</span>
+                    </div>
+                    <div className="sf-breakdown-row sf-breakdown-total">
+                      <strong>Total</strong>
+                      <strong>${total}</strong>
+                    </div>
+                  </div>
+                )}
+
+                {!user ? (
+                  <button
+                    type="button"
+                    className="sf-btn sf-btn-primary sf-btn-block"
+                    onClick={() => onNavigate({ page: 'login' })}
+                  >
+                    Log in to reserve
+                  </button>
+                ) : (
+                  <button
+                    type="submit"
+                    className="sf-btn sf-btn-primary sf-btn-block"
+                  >
+                    Reserve
+                  </button>
+                )}
+              </form>
+            </>
+          )}
 
           {bookedDates.length > 0 && (
             <div className="sf-booked-dates">
