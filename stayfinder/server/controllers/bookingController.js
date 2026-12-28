@@ -69,6 +69,13 @@ async function hasOverlappingBooking(
 // @access  Private (logged-in user)
 async function createBooking(req, res, next) {
   try {
+    if (req.user.role !== 'user') {
+      return res.status(403).json({
+        message:
+          'Host accounts cannot book properties. Please log in as a guest account to make a booking.',
+      });
+    }
+
     const { propertyId, checkIn, checkOut } = req.body;
 
     if (!propertyId || !checkIn || !checkOut) {

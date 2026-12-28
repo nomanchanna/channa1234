@@ -166,6 +166,12 @@ export default function HostDashboardPage({
     }
   }
 
+  const confirmedBookings = bookings.filter((b) => b.status === 'confirmed');
+  const totalRevenue = confirmedBookings.reduce(
+    (sum, b) => sum + Number(b.totalPrice || 0),
+    0
+  );
+
   return (
     <div className="sf-container sf-page" data-version={version}>
       <div className="sf-dashboard-top">
@@ -193,6 +199,27 @@ export default function HostDashboardPage({
           {showForm ? 'Close Form' : '+ Add Property'}
         </button>
       </div>
+
+      <section className="sf-stats-grid">
+        <div className="sf-stat-card">
+          <span className="sf-stat-label">Total Properties</span>
+          <strong className="sf-stat-value">{properties.length}</strong>
+        </div>
+        <div className="sf-stat-card">
+          <span className="sf-stat-label">Total Bookings</span>
+          <strong className="sf-stat-value">{bookings.length}</strong>
+        </div>
+        <div className="sf-stat-card">
+          <span className="sf-stat-label">Confirmed Bookings</span>
+          <strong className="sf-stat-value">{confirmedBookings.length}</strong>
+        </div>
+        <div className="sf-stat-card">
+          <span className="sf-stat-label">Total Booking Amount</span>
+          <strong className="sf-stat-value accent">
+            ${totalRevenue.toLocaleString()}
+          </strong>
+        </div>
+      </section>
 
       {error && <div className="sf-alert sf-alert-error">{error}</div>}
       {success && <div className="sf-alert sf-alert-success">{success}</div>}

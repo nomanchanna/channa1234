@@ -479,6 +479,11 @@ export function createReservation(
   checkIn: string,
   checkOut: string
 ): PopulatedBooking {
+  if (user.role !== 'user') {
+    throw new Error(
+      'Host accounts cannot book properties. Please log in with a guest account.'
+    );
+  }
   const properties = readCollection<Property>(STORAGE_KEYS.properties);
   const property = properties.find((p) => p._id === propertyId);
   if (!property) throw new Error('Property not found.');

@@ -43,7 +43,7 @@ export default function Navbar({
             </button>
           )}
 
-          {user && (
+          {user && user.role === 'user' && (
             <button
               type="button"
               className={`sf-nav-link ${

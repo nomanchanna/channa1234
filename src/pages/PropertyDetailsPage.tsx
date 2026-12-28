@@ -10,6 +10,12 @@ function getTodayString(): string {
   return new Date().toISOString().split('T')[0];
 }
 
+function getNextDayString(dateString: string): string {
+  const d = new Date(dateString);
+  d.setUTCDate(d.getUTCDate() + 1);
+  return d.toISOString().split('T')[0];
+}
+
 function formatDate(dateString: string): string {
   return new Date(dateString).toLocaleDateString('en-US', {
     month: 'short',
@@ -195,7 +201,14 @@ export default function PropertyDetailsPage({
                   type="date"
                   min={today}
                   value={checkIn}
-                  onChange={(e) => setCheckIn(e.target.value)}
+                  onChange={(e) => {
+                    const nextCheckIn = e.target.value;
+                    setCheckIn(nextCheckIn);
+                    if (checkOut && checkOut <= nextCheckIn) {
+                      setCheckOut(getNextDayString(nextCheckIn));
+                    }
+                  }}
+                  disabled={user?.role === 'host'}
                   required
                 />
               </div>
@@ -205,9 +218,10 @@ export default function PropertyDetailsPage({
                 <input
                   id="pv-checkout"
                   type="date"
-                  min={checkIn || today}
+                  min={getNextDayString(checkIn || today)}
                   value={checkOut}
                   onChange={(e) => setCheckOut(e.target.value)}
+                  disabled={user?.role === 'host'}
                   required
                 />
               </div>
@@ -229,17 +243,22 @@ export default function PropertyDetailsPage({
               </div>
             )}
 
-            {user ? (
-              <button type="submit" className="sf-btn sf-btn-primary sf-btn-block">
-                Reserve
-              </button>
-            ) : (
+            {!user ? (
               <button
                 type="button"
                 className="sf-btn sf-btn-primary sf-btn-block"
                 onClick={() => onNavigate({ page: 'login' })}
               >
                 Log in to reserve
+              </button>
+            ) : user.role === 'host' ? (
+              <div className="sf-alert sf-alert-error" style={{ marginBottom: 0 }}>
+                Host accounts cannot book stays. Log in as a guest to reserve
+                this property.
+              </div>
+            ) : (
+              <button type="submit" className="sf-btn sf-btn-primary sf-btn-block">
+                Reserve
               </button>
             )}
           </form>

@@ -29,14 +29,9 @@ export default function Navbar() {
           )}
 
           {user && user.role === 'host' && (
-            <>
-              <Link to="/host" className="nav-link">
-                Host Dashboard
-              </Link>
-              <Link to="/my-bookings" className="nav-link">
-                My Bookings
-              </Link>
-            </>
+            <Link to="/host" className="nav-link">
+              Host Dashboard
+            </Link>
           )}
 
           {!user ? (

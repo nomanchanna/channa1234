@@ -15,6 +15,12 @@ function getTodayString() {
   return new Date().toISOString().split('T')[0];
 }
 
+function getNextDayString(dateString) {
+  const date = new Date(dateString);
+  date.setUTCDate(date.getUTCDate() + 1);
+  return date.toISOString().split('T')[0];
+}
+
 function formatDate(dateString) {
   return new Date(dateString).toLocaleDateString('en-US', {
     month: 'short',
@@ -248,7 +254,14 @@ export default function PropertyDetailsPage() {
                     type="date"
                     min={today}
                     value={checkIn}
-                    onChange={(e) => setCheckIn(e.target.value)}
+                    onChange={(e) => {
+                      const nextCheckIn = e.target.value;
+                      setCheckIn(nextCheckIn);
+                      if (checkOut && checkOut <= nextCheckIn) {
+                        setCheckOut(getNextDayString(nextCheckIn));
+                      }
+                    }}
+                    disabled={user?.role === 'host'}
                     required
                   />
                 </div>
@@ -258,9 +271,10 @@ export default function PropertyDetailsPage() {
                   <input
                     id="checkOut"
                     type="date"
-                    min={checkIn || today}
+                    min={getNextDayString(checkIn || today)}
                     value={checkOut}
                     onChange={(e) => setCheckOut(e.target.value)}
+                    disabled={user?.role === 'host'}
                     required
                   />
                 </div>
@@ -282,7 +296,16 @@ export default function PropertyDetailsPage() {
                 </div>
               )}
 
-              {user ? (
+              {!user ? (
+                <Link to="/login" className="btn btn-primary btn-block">
+                  Log in to reserve
+                </Link>
+              ) : user.role === 'host' ? (
+                <div className="alert alert-error" style={{ marginBottom: 0 }}>
+                  Host accounts cannot book stays. Log in with a guest account
+                  to reserve this property.
+                </div>
+              ) : (
                 <button
                   type="submit"
                   className="btn btn-primary btn-block"
@@ -290,10 +313,6 @@ export default function PropertyDetailsPage() {
                 >
                   {submitting ? 'Confirming...' : 'Reserve'}
                 </button>
-              ) : (
-                <Link to="/login" className="btn btn-primary btn-block">
-                  Log in to reserve
-                </Link>
               )}
             </form>
 

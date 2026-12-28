@@ -209,6 +209,12 @@ export default function HostDashboardPage() {
     );
   }
 
+  const confirmedBookings = bookings.filter((b) => b.status === 'confirmed');
+  const totalRevenue = confirmedBookings.reduce(
+    (sum, b) => sum + Number(b.totalPrice || 0),
+    0
+  );
+
   return (
     <div className="container page-content">
       <div className="dashboard-top">
@@ -227,6 +233,27 @@ export default function HostDashboardPage() {
           {showForm ? 'Close Form' : '+ Add Property'}
         </button>
       </div>
+
+      <section className="stats-grid">
+        <div className="stat-card">
+          <span className="stat-label">Total Properties</span>
+          <strong className="stat-value">{properties.length}</strong>
+        </div>
+        <div className="stat-card">
+          <span className="stat-label">Total Bookings</span>
+          <strong className="stat-value">{bookings.length}</strong>
+        </div>
+        <div className="stat-card">
+          <span className="stat-label">Confirmed Bookings</span>
+          <strong className="stat-value">{confirmedBookings.length}</strong>
+        </div>
+        <div className="stat-card">
+          <span className="stat-label">Total Booking Amount</span>
+          <strong className="stat-value accent">
+            ${totalRevenue.toLocaleString()}
+          </strong>
+        </div>
+      </section>
 
       {error && <div className="alert alert-error">{error}</div>}
       {successMessage && (
