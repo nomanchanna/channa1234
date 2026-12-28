@@ -1,0 +1,6 @@
+{
+  "name": "StayFinder",
+  "description": "Online accommodation booking platform for browsing stays, searching by city, price, and property type, managing bookings, and hosting listings.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
